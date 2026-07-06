@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سجل الخصومات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#232a2f;
+    --paper:#f5f1e6;
+    --paper-2:#ece5d3;
+    --muted:#8a8172;
+    --stamp:#a5323f;
+    --stamp-dark:#7c2530;
+    --gold:#b8912f;
+    --line:#d8cfb8;
+    --white:#fffdf8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Tajawal',sans-serif;
+    min-height:100vh;
+  }
+  h1,h2,h3,.brand{font-family:'Cairo',sans-serif;}
+  .app{
+    max-width:720px;
+    margin:0 auto;
+    padding:28px 20px 60px;
+  }
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:30px;
+    border-bottom:3px double var(--gold);
+    padding-bottom:14px;
+  }
+  .brand{
+    font-size:22px;
+    font-weight:800;
+    letter-spacing:.5px;
+  }
+  .brand small{
+    display:block;
+    font-family:'Tajawal',sans-serif;
+    font-weight:400;
+    font-size:12.5px;
+    color:var(--muted);
+    margin-top:2px;
+  }
+  .back-btn{
+    border:1px solid var(--line);
+    background:var(--white);
+    color:var(--ink);
+    padding:8px 16px;
+    border-radius:6px;
+    font-family:'Tajawal',sans-serif;
+    font-size:14px;
+    cursor:pointer;
+  }
+  .back-btn:hover{background:var(--paper-2);}
+
+  /* HOME */
+  .stubs{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:22px;
+    margin-top:10px;
+  }
+  @media (max-width:560px){ .stubs{grid-template-columns:1fr;} }
+  .stub{
+    position:relative;
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:30px 20px 26px;
+    text-align:center;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+    box-shadow:0 1px 0 var(--line);
+  }
+  .stub:hover{ transform:translateY(-3px); box-shadow:0 10px 20px -12px rgba(0,0,0,.35); }
+  .stub::before, .stub::after{
+    content:"";
+    position:absolute;
+    width:14px; height:14px;
+    background:var(--paper);
+    border-radius:50%;
+    top:50%; transform:translateY(-50%);
+  }
+  .stub::before{ right:-7px; }
+  .stub::after{ left:-7px; }
+  .stub .icon{
+    font-size:34px;
+    margin-bottom:12px;
+    display:block;
+  }
+  .stub h3{ margin:0 0 6px; font-size:18px; }
+  .stub p{ margin:0; color:var(--muted); font-size:13px; }
+  .stub.add .icon{ color:var(--stamp); }
+  .stub.view .icon{ color:var(--gold); }
+
+  /* FORM */
+  .card{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:26px;
+  }
+  label{
+    display:block;
+    font-size:14px;
+    font-weight:700;
+    margin:18px 0 7px;
+  }
+  label:first-of-type{margin-top:0;}
+  input[type=text], input[type=number], textarea{
+    width:100%;
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:11px 13px;
+    font-family:'Tajawal',sans-serif;
+    font-size:15px;
+    background:var(--paper);
+    color:var(--ink);
+  }
+  input:focus, textarea:focus{
+    outline:2px solid var(--gold);
+    outline-offset:1px;
+    background:var(--white);
+  }
+  textarea{ min-height:80px; resize:vertical; }
+  .hint{ font-size:12px; color:var(--muted); margin-top:5px; }
+  .file-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .file-btn{
+    border:1px dashed var(--line);
+    background:var(--paper);
+    padding:10px 16px;
+    border-radius:6px;
+    font-size:14px;
+    cursor:pointer;
+  }
+  .preview-thumb{
+    width:56px; height:56px;
+    border-radius:6px;
+    object-fit:cover;
+    border:1px solid var(--line);
+  }
+  .remove-photo{
+    font-size:12px;
+    color:var(--stamp);
+    background:none;
+    border:none;
+    cursor:pointer;
+    text-decoration:underline;
+  }
+  .submit-btn{
+    margin-top:24px;
+    width:100%;
+    background:var(--stamp);
+    color:var(--white);
+    border:none;
+    padding:14px;
+    border-radius:6px;
+    font-family:'Cairo',sans-serif;
+    font-weight:700;
+    font-size:16px;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  .submit-btn:hover{ background:var(--stamp-dark); }
+  .submit-btn:disabled{ background:var(--muted); cursor:not-allowed; }
+
+  .banner{
+    margin-top:16px;
+    padding:12px 14px;
+    border-radius:6px;
+    font-size:14px;
+    display:none;
+  }
+  .banner.ok{ background:#eef4e8; color:#3f6b2a; border:1px solid #cfe0bd; display:block; }
+  .banner.err{ background:#fbeaea; color:var(--stamp-dark); border:1px solid #eecccc; display:block; }
+
+  /* SEARCH */
+  .search-row{
+    display:flex;
+    gap:10px;
+  }
+  .search-row input{ flex:1; }
+  .search-btn{
+    background:var(--gold);
+    color:var(--white);
+    border:none;
+    padding:0 20px;
+    border-radius:6px;
+    font-family:'Cairo',sans-serif;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .search-btn:hover{ background:#9a7723; }
+
+  .results{ margin-top:24px; display:flex; flex-direction:column; gap:14px; }
+  .record{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:16px 18px;
+    display:flex;
+    gap:14px;
+    position:relative;
+    overflow:hidden;
+  }
+  .record::before{
+    content:"";
+    position:absolute;
+    right:0; top:0; bottom:0;
+    width:5px;
+    background:var(--stamp);
+  }
+  .record .photo{
+    width:64px; height:64px;
+    border-radius:6px;
+    object-fit:cover;
+    border:1px solid var(--line);
+    flex-shrink:0;
+  }
+  .record .photo.placeholder{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--paper);
+    color:var(--muted);
+    font-size:11px;
+    text-align:center;
+  }
+  .record .info{ flex:1; }
+  .record .name{ font-family:'Cairo',sans-serif; font-weight:700; font-size:16px; margin-bottom:3px; }
+  .record .meta{ font-size:12px; color:var(--muted); margin-bottom:8px; }
+  .record .reason{ font-size:14px; margin-bottom:6px; }
+  .record .days-badge{
+    display:inline-block;
+    background:var(--stamp);
+    color:var(--white);
+    font-size:12.5px;
+    font-weight:700;
+    padding:4px 12px;
+    border-radius:20px;
+  }
+  .empty-state, .loading{
+    text-align:center;
+    color:var(--muted);
+    padding:40px 10px;
+    font-size:14px;
+  }
+  .total-line{
+    margin-top:6px;
+    font-size:13px;
+    color:var(--muted);
+  }
+  .total-line b{ color:var(--stamp-dark); }
+
+  .backup-row{
+    margin-top:26px;
+    display:flex;
+    gap:12px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+  .backup-btn{
+    border:1px solid var(--line);
+    background:var(--white);
+    color:var(--muted);
+    padding:9px 16px;
+    border-radius:6px;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .backup-btn:hover{ background:var(--paper-2); color:var(--ink); }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+const STORE_KEY = 'deductions';
+let allRecords = null; // cache
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function formatDate(iso){
+  const d = new Date(iso);
+  return d.toLocaleString('ar-EG', { year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+async function loadRecords(){
+  if(allRecords) return allRecords;
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    allRecords = raw ? JSON.parse(raw) : [];
+  }catch(e){
+    allRecords = [];
+  }
+  return allRecords;
+}
+
+async function saveRecords(records){
+  localStorage.setItem(STORE_KEY, JSON.stringify(records));
+  allRecords = records;
+}
+
+function render(view){
+  const app = document.getElementById('app');
+  if(view === 'home') app.innerHTML = homeView();
+  else if(view === 'add') app.innerHTML = addView();
+  else if(view === 'search') app.innerHTML = searchView();
+  wireEvents(view);
+}
+
+function topbar(title, sub){
+  return `
+    <div class="topbar">
+      <div class="brand">${title}<small>${sub}</small></div>
+      ${title === 'سجل الخصومات' ? '' : '<button class="back-btn" data-nav="home">رجوع للرئيسية</button>'}
+    </div>`;
+}
+
+function homeView(){
+  return `
+    ${topbar('سجل الخصومات', 'إدارة خصومات الموظفين')}
+    <div class="stubs">
+      <div class="stub add" data-nav="add">
+        <span class="icon">✎</span>
+        <h3>إضافة خصم</h3>
+        <p>تسجيل خصم جديد على موظف</p>
+      </div>
+      <div class="stub view" data-nav="search">
+        <span class="icon">🔍</span>
+        <h3>عرض الخصومات</h3>
+        <p>البحث عن خصومات موظف بالاسم</p>
+      </div>
+    </div>
+    <div class="backup-row">
+      <button class="backup-btn" id="export-btn">⬇ تنزيل نسخة احتياطية</button>
+      <label class="backup-btn" for="import-file">⬆ استيراد نسخة احتياطية</label>
+      <input type="file" id="import-file" accept="application/json" style="display:none">
+    </div>
+    <div class="banner" id="home-banner"></div>`;
+}
+
+function addView(){
+  return `
+    ${topbar('إضافة خصم', 'سجل خصم جديد')}
+    <div class="card">
+      <form id="add-form">
+        <label for="f-name">اسم الموظف (يفضل الاسم الثلاثي)</label>
+        <input type="text" id="f-name" placeholder="مثال: أحمد محمد مجدي" required>
+
+        <label for="f-days">عدد أيام الخصم</label>
+        <input type="number" id="f-days" min="0.5" step="0.5" placeholder="مثال: 2" required>
+
+        <label for="f-reason">سبب الخصم</label>
+        <textarea id="f-reason" placeholder="مثال: تأخر عن موعد العمل" required></textarea>
+
+        <label>إضافة صورة (اختياري)</label>
+        <div class="file-row">
+          <label class="file-btn" for="f-photo">اختيار صورة</label>
+          <input type="file" id="f-photo" accept="image/*" style="display:none">
+          <img id="photo-preview" class="preview-thumb" style="display:none">
+          <button type="button" id="remove-photo-btn" class="remove-photo" style="display:none">إزالة الصورة</button>
+        </div>
+        <div class="hint">سيتم تسجيل التوقيت الحالي تلقائيًا مع الخصم.</div>
+
+        <button type="submit" class="submit-btn" id="submit-btn">إضافة الخصم</button>
+        <div class="banner" id="banner"></div>
+      </form>
+    </div>`;
+}
+
+function searchView(){
+  return `
+    ${topbar('عرض الخصومات', 'البحث بالاسم')}
+    <div class="card">
+      <label for="s-name">اسم الموظف (الاسم الثلاثي)</label>
+      <div class="search-row">
+        <input type="text" id="s-name" placeholder="مثال: أحمد محمد مجدي">
+        <button class="search-btn" id="search-btn">بحث</button>
+      </div>
+    </div>
+    <div class="results" id="results"></div>`;
+}
+
+function wireEvents(view){
+  document.querySelectorAll('[data-nav]').forEach(el=>{
+    el.addEventListener('click', ()=> render(el.getAttribute('data-nav')));
+  });
+
+  if(view === 'home'){
+    const exportBtn = document.getElementById('export-btn');
+    const importInput = document.getElementById('import-file');
+    const banner = document.getElementById('home-banner');
+
+    exportBtn.addEventListener('click', async ()=>{
+      const records = await loadRecords();
+      const blob = new Blob([JSON.stringify(records, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'نسخة-احتياطية-الخصومات-' + new Date().toISOString().slice(0,10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    importInput.addEventListener('change', (e)=>{
+      const file = e.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev)=>{
+        try{
+          const imported = JSON.parse(ev.target.result);
+          if(!Array.isArray(imported)) throw new Error('صيغة غير صحيحة');
+          const existing = await loadRecords();
+          const existingIds = new Set(existing.map(r=>r.id));
+          const merged = existing.concat(imported.filter(r => r && r.id && !existingIds.has(r.id)));
+          await saveRecords(merged);
+          banner.className = 'banner ok';
+          banner.textContent = 'تم استيراد النسخة الاحتياطية ودمجها بنجاح.';
+        }catch(err){
+          banner.className = 'banner err';
+          banner.textContent = 'فشل استيراد الملف، تأكد أنه نسخة احتياطية صحيحة من هذا الموقع.';
+        }
+        importInput.value = '';
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  if(view === 'add'){
+    let photoData = null;
+    const fileInput = document.getElementById('f-photo');
+    const preview = document.getElementById('photo-preview');
+    const removeBtn = document.getElementById('remove-photo-btn');
+
+    fileInput.addEventListener('change', (e)=>{
+      const file = e.target.files[0];
+      if(!file) return;
+      const img = new Image();
+      const reader = new FileReader();
+      reader.onload = (ev)=>{
+        img.onload = ()=>{
+          const maxW = 700;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          photoData = canvas.toDataURL('image/jpeg', 0.72);
+          preview.src = photoData;
+          preview.style.display = 'inline-block';
+          removeBtn.style.display = 'inline-block';
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    removeBtn.addEventListener('click', ()=>{
+      photoData = null;
+      fileInput.value = '';
+      preview.style.display = 'none';
+      removeBtn.style.display = 'none';
+    });
+
+    document.getElementById('add-form').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const banner = document.getElementById('banner');
+      const submitBtn = document.getElementById('submit-btn');
+      const name = document.getElementById('f-name').value.trim();
+      const days = document.getElementById('f-days').value.trim();
+      const reason = document.getElementById('f-reason').value.trim();
+
+      if(!name || !days || !reason){
+        banner.className = 'banner err';
+        banner.textContent = 'برجاء تعبئة اسم الموظف وعدد الأيام وسبب الخصم.';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'جاري الحفظ...';
+      banner.className = 'banner';
+      banner.textContent = '';
+
+      try{
+        const records = await loadRecords();
+        records.push({
+          id: Date.now() + '-' + Math.random().toString(36).slice(2,8),
+          name, days, reason,
+          photo: photoData,
+          timestamp: new Date().toISOString()
+        });
+        await saveRecords(records);
+        banner.className = 'banner ok';
+        banner.textContent = 'تم إضافة الخصم بنجاح.';
+        document.getElementById('add-form').reset();
+        photoData = null;
+        preview.style.display = 'none';
+        removeBtn.style.display = 'none';
+      }catch(err){
+        banner.className = 'banner err';
+        banner.textContent = 'حدث خطأ أثناء الحفظ، برجاء المحاولة مرة أخرى.';
+      }finally{
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'إضافة الخصم';
+      }
+    });
+  }
+
+  if(view === 'search'){
+    const input = document.getElementById('s-name');
+    const btn = document.getElementById('search-btn');
+    const runSearch = () => doSearch(input.value.trim());
+    btn.addEventListener('click', runSearch);
+    input.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') runSearch(); });
+  }
+}
+
+async function doSearch(query){
+  const results = document.getElementById('results');
+  results.innerHTML = '<div class="loading">جاري البحث...</div>';
+
+  const records = await loadRecords();
+  let matches;
+  if(!query){
+    matches = records.slice();
+  }else{
+    const norm = s => s.toLowerCase().replace(/\s+/g,' ').trim();
+    const q = norm(query);
+    matches = records.filter(r => norm(r.name).includes(q));
+  }
+  matches.sort((a,b)=> new Date(b.timestamp) - new Date(a.timestamp));
+
+  if(matches.length === 0){
+    results.innerHTML = '<div class="empty-state">لا توجد خصومات مسجلة لهذا الاسم.</div>';
+    return;
+  }
+
+  const totalDays = matches.reduce((sum, r) => sum + (parseFloat(r.days) || 0), 0);
+
+  results.innerHTML = `
+    <div class="total-line">عدد السجلات: <b>${matches.length}</b> — إجمالي أيام الخصم: <b>${totalDays}</b></div>
+  ` + matches.map(r => `
+    <div class="record">
+      ${r.photo
+        ? `<img class="photo" src="${r.photo}">`
+        : `<div class="photo placeholder">بدون صورة</div>`}
+      <div class="info">
+        <div class="name">${esc(r.name)}</div>
+        <div class="meta">التوقيت: ${formatDate(r.timestamp)}</div>
+        <div class="reason">السبب: ${esc(r.reason)}</div>
+        <span class="days-badge">الخصم: ${esc(r.days)} يوم</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+render('home');
+</script>
+</body>
+</html>
